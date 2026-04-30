@@ -1,0 +1,308 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{caption}
+\usepackage{titling}
+
+\graphicspath{{screenshots/}}
+\hypersetup{hidelinks}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\emergencystretch=2em
+\captionsetup{font=small,labelfont=bf}
+
+\setlength{\droptitle}{-3.5em}
+\pretitle{\begin{center}\LARGE\bfseries}
+\posttitle{\par\end{center}\vspace{-0.8em}}
+\preauthor{\begin{flushright}\small}
+\postauthor{\par\end{flushright}\vspace{-1.0em}}
+\predate{}
+\postdate{}
+
+\definecolor{codebg}{RGB}{248,248,248}
+\definecolor{codeframe}{RGB}{210,210,210}
+
+\lstdefinestyle{terminal}{
+    basicstyle=\ttfamily\scriptsize,
+    backgroundcolor=\color{codebg},
+    frame=single,
+    rulecolor=\color{codeframe},
+    breaklines=true,
+    breakatwhitespace=false,
+    breakindent=0pt,
+    breakautoindent=false,
+    postbreak=\mbox{\textcolor{gray}{\tiny$\hookrightarrow$}\space},
+    columns=fullflexible,
+    keepspaces=true,
+    showstringspaces=false,
+    captionpos=b,
+    aboveskip=0.75em,
+    belowskip=0.75em
+}
+
+\newcommand{\screenshotfigure}[2]{%
+    \begin{figure}[htbp]
+        \centering
+        \includegraphics[width=0.95\linewidth,height=0.52\textheight,keepaspectratio]{#1}
+        \caption{#2}
+    \end{figure}
+}
+
+\title{Block-Chain Hands-on Assignment\\[0.1em]\large Private Ethereum Network Setup with Geth}
+\author{2026 Spring\\Information Security\\ITM Major, SeoulTech\\Student ID: 21102052 \\  Name: Lee Jeong-yun\\Date: April 30, 2026}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section{Introduction}
+
+This report documents the process of setting up a private Ethereum blockchain network using the Geth client inside a Linux Docker environment. The implementation followed the provided application development guide and includes the required command snippets, screenshots, and execution results for each graded stage: genesis file initialization, account creation, mining activation, block creation with balance verification, and transaction testing.
+
+\section{Conceptual Background}
+
+The lecture material based on NISTIR 8202 describes blockchain as a tamper-evident and tamper-resistant distributed ledger. Transactions are grouped into blocks, and each block is linked to the previous one through cryptographic hash values. This experiment implements these concepts in a private Geth network by defining a genesis block, creating accounts, mining blocks, and recording a transaction.
+
+The same material also explains that blockchain systems rely on cryptographic hash functions, digital signatures, asymmetric-key cryptography, append-only ledgers, and consensus models. In this lab, these concepts appear through the \texttt{genesis.json} configuration, Ethereum account addresses, account unlocking before transaction signing, proof-of-work mining, and the confirmed transaction stored in a mined block.
+
+\section{Environment Setup and Geth Installation}
+
+The work was performed in an Ubuntu 22.04 Docker container. Required tools were installed first, and then the Geth 1.8.16 binary archive was downloaded and extracted into the working directory \texttt{geth-linux-amd64-1.8.16-477eb093}.
+
+\begin{lstlisting}[style=terminal,caption={Installing tools and downloading Geth.}]
+apt update
+apt install nano -y
+apt install wget tar -y
+
+mkdir geth
+cd geth
+wget https://gethstore.blob.core.windows.net/builds/geth-linux-amd64-1.8.16-477eb093.tar.gz
+tar -xvzf geth-linux-amd64-1.8.16-477eb093.tar.gz
+cd geth-linux-amd64-1.8.16-477eb093
+mkdir private_net
+\end{lstlisting}
+
+After extraction, the working directory contained the Geth executable and the newly created \texttt{private\_net} directory. This directory was later used as the data directory for the private blockchain.
+
+\section{Genesis File Initialization}
+
+The genesis block was defined in \texttt{genesis.json}. The file specifies a custom \texttt{chainId}, low mining difficulty, gas limit, and an empty \texttt{alloc} field so that accounts begin without pre-funded balances.
+
+Conceptually, the genesis block represents the initial state of the blockchain network. Every later block is added after this pre-configured first block, so all nodes that participate in the same blockchain must agree on the same genesis state.
+
+\begin{lstlisting}[style=terminal,caption={Genesis file content.}]
+{
+    "config": {
+        "chainId": 33,
+        "homesteadBlock": 0,
+        "eip155Block": 0,
+        "eip158Block": 0
+    },
+    "nonce": "0x0000000000000033",
+    "timestamp": "0x0",
+    "parentHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "gasLimit": "0x8000000",
+    "difficulty": "0x100",
+    "mixhash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "coinbase": "0x3333333333333333333333333333333333333333",
+    "alloc": {}
+}
+\end{lstlisting}
+
+\screenshotfigure{genesis.json.png}{The completed \texttt{genesis.json} file.}
+
+The private blockchain was initialized using the custom genesis file. The command wrote the genesis state into both \texttt{chaindata} and \texttt{lightchaindata}, confirming that the blockchain data directory was initialized successfully.
+
+\begin{lstlisting}[style=terminal,caption={Initializing the private blockchain with the genesis file.}]
+./geth --datadir private_net init genesis.json
+
+INFO [04-30|01:55:24.070] Successfully wrote genesis state database=chaindata
+INFO [04-30|01:55:24.083] Successfully wrote genesis state database=lightchaindata
+\end{lstlisting}
+
+\screenshotfigure{genesis_file_initialization.png}{Geth successfully initialized the custom genesis state.}
+
+\section{Account Creation}
+
+After launching the Geth JavaScript console, three accounts were created with the \nolinkurl{personal.newAccount} command. Running \nolinkurl{eth.accounts} then confirmed that all three accounts existed in the private network. The first account was also verified as the default coinbase account that receives mining rewards.
+
+\begin{lstlisting}[style=terminal,caption={Creating accounts and checking the coinbase account.}]
+personal.newAccount("password")
+"0x8931ab829f8f34b6e392765ed433480a4e4f91f0"
+
+personal.newAccount("password2")
+"0x204bbd66fe0f311b92cf3e2da54602568cf94d4f"
+
+personal.newAccount("password3")
+"0xe73bde97863175e6fc4335178f45e4b425f93272"
+
+eth.accounts
+["0x8931ab829f8f34b6e392765ed433480a4e4f91f0",
+ "0x204bbd66fe0f311b92cf3e2da54602568cf94d4f",
+ "0xe73bde97863175e6fc4335178f45e4b425f93272"]
+
+eth.coinbase
+"0x8931ab829f8f34b6e392765ed433480a4e4f91f0"
+
+eth.accounts[0]
+"0x8931ab829f8f34b6e392765ed433480a4e4f91f0"
+\end{lstlisting}
+
+\screenshotfigure{personal.newAccount.png}{Three accounts were created and the default coinbase account was verified.}
+
+\section{Mining Activation}
+
+Mining was started with one CPU thread using \texttt{miner.start(1)}. The return value \texttt{null} is normal for this Geth command because mining begins in the background. The command \texttt{eth.mining} returned \texttt{true}, which confirms that mining was active.
+
+\begin{lstlisting}[style=terminal,caption={Starting mining and verifying mining status.}]
+miner.start(1)
+null
+
+eth.mining
+true
+\end{lstlisting}
+
+\screenshotfigure{miner.start.png}{Mining started successfully and \texttt{eth.mining} returned \texttt{true}.}
+
+\section{Block Creation and Balance Verification}
+
+After mining began, new blocks were created and mining rewards were credited to the coinbase account. The balance of \texttt{eth.accounts[0]} became greater than zero. The raw balance was shown in wei, and \texttt{web3.fromWei} converted it to ether.
+
+This step demonstrates proof-of-work mining. The lecture material explains proof of work as a consensus method where a publishing node solves a computational puzzle that is difficult to solve but easy for other nodes to verify. In this private Geth network, mining was practical because the genesis file used a low difficulty value.
+
+\begin{lstlisting}[style=terminal,caption={Checking the mined balance.}]
+eth.getBalance(eth.accounts[0])
+15000000000000000000
+
+web3.fromWei(eth.getBalance(eth.accounts[0]), "ether")
+15
+
+web3.fromWei(eth.getBalance(eth.accounts[2]), "ether")
+0
+\end{lstlisting}
+
+The result shows that the coinbase account had earned 15 ether from mining, while the receiver account still had 0 ether before the transaction test. This confirms that block creation and mining rewards were functioning in the private network.
+
+\screenshotfigure{getBalance.png}{The coinbase account balance increased to 15 ether after mining.}
+
+\section{Transaction Test}
+
+Before sending ether, the sender account had to be unlocked. After unlocking \texttt{eth.accounts[0]}, a transaction was sent from \texttt{eth.accounts[0]} to \texttt{eth.accounts[2]} with a value of 5 ether.
+
+This step reflects the asymmetric-key cryptography model described in the lecture material. The sender account had to be unlocked because transactions are authorized using the sender's private key. The public-facing account address is then used as the visible endpoint for the transaction, while the signed transaction can be verified by the network.
+
+\begin{lstlisting}[style=terminal,caption={Unlocking the sender account and sending 5 ether.}]
+personal.unlockAccount(eth.accounts[0])
+Unlock account 0x8931ab829f8f34b6e392765ed433480a4e4f91f0
+Passphrase:
+true
+
+eth.sendTransaction({
+  from: eth.accounts[0],
+  to: eth.accounts[2],
+  value: web3.toWei(5, "ether")
+})
+"0xd144b5327c66abc8e24601bbf2d339ddbc05bf07ec8b7d635830a86ad16681b9"
+\end{lstlisting}
+
+\screenshotfigure{unlockAccount_sendTransaction.png}{The sender account was unlocked and a transaction was submitted.}
+
+The transaction was then checked using \texttt{eth.getTransaction}. The returned transaction object contained a non-null \texttt{blockHash} and \texttt{blockNumber: 495}, which means the transaction was included in a mined block. The \texttt{value} field was \texttt{5000000000000000000} wei, equal to 5 ether.
+
+\begin{lstlisting}[style=terminal,caption={Confirming the transaction and checking the receiver balance.}]
+eth.getTransaction("0xd144b5327c66abc8e24601bbf2d339ddbc05bf07ec8b7d635830a86ad16681b9")
+{
+  blockHash: "0x1f7df36c2ae5e10c8f75539cd6c75b15174a52a564ff980a0cc11100c1c62376",
+  blockNumber: 495,
+  from: "0x8931ab829f8f34b6e392765ed433480a4e4f91f0",
+  gas: 90000,
+  gasPrice: 1000000000,
+  hash: "0xd144b5327c66abc8e24601bbf2d339ddbc05bf07ec8b7d635830a86ad16681b9",
+  input: "0x",
+  nonce: 0,
+  to: "0xe73bde97863175e6fc4335178f45e4b425f93272",
+  transactionIndex: 0,
+  v: "0x66",
+  value: 5000000000000000000
+}
+
+web3.fromWei(eth.getBalance(eth.accounts[2]), "ether")
+5
+\end{lstlisting}
+
+\screenshotfigure{transaction_balance.png}{The receiver account balance changed to 5 ether after the confirmed transaction.}
+
+\section{Conclusion}
+
+The private Ethereum network was successfully configured and tested using Geth. The custom genesis file was written and initialized, three accounts were created, mining was activated, the coinbase account received mining rewards, and a 5 ether transaction was confirmed in block 495. The screenshots and terminal outputs demonstrate that each required stage was completed successfully.
+
+Since this was a private single-node lab network, it demonstrates the mechanics of block creation, mining, and transaction recording, but it does not provide the same distributed resilience or adversarial consensus properties as a public blockchain network.
+
+
+\clearpage
+\appendix
+\section{Terminal Session Notes}
+
+The full terminal session contained a few normal command-line corrections during the setup process. For example, an incorrect \texttt{mine.start(1)} command produced a JavaScript reference error, and the correct Geth command \texttt{miner.start(1)} was used afterward. There was also one failed account unlock attempt due to an incorrect passphrase, followed by a successful unlock with the correct passphrase. These corrections did not affect the final result because the successful commands and their outputs are shown in the main sections of this report.
+
+\begin{lstlisting}[style=terminal,caption={Relevant verification lines from the full terminal session.}]
+Welcome to the Geth JavaScript console!
+
+instance: Geth/v1.8.16-stable-477eb093/linux-amd64/go1.11
+modules: admin:1.0 debug:1.0 eth:1.0 ethash:1.0 miner:1.0 net:1.0 personal:1.0 rpc:1.0 txpool:1.0 web3:1.0
+
+> miner.start(1)
+null
+> eth.mining
+true
+
+> eth.getBalance(eth.accounts[0])
+15000000000000000000
+> web3.fromWei(eth.getBalance(eth.accounts[0]), "ether")
+15
+
+> web3.fromWei(eth.getBalance(eth.accounts[2]), "ether")
+0
+
+> personal.unlockAccount(eth.accounts[0])
+Unlock account 0x8931ab829f8f34b6e392765ed433480a4e4f91f0
+Passphrase:
+true
+
+> eth.sendTransaction({
+......   from: eth.accounts[0],
+......   to: eth.accounts[2],
+......   value: web3.toWei(5, "ether")
+...... })
+"0xd144b5327c66abc8e24601bbf2d339ddbc05bf07ec8b7d635830a86ad16681b9"
+
+> eth.getTransaction("0xd144b5327c66abc8e24601bbf2d339ddbc05bf07ec8b7d635830a86ad16681b9")
+{
+  blockHash: "0x1f7df36c2ae5e10c8f75539cd6c75b15174a52a564ff980a0cc11100c1c62376",
+  blockNumber: 495,
+  from: "0x8931ab829f8f34b6e392765ed433480a4e4f91f0",
+  gas: 90000,
+  gasPrice: 1000000000,
+  hash: "0xd144b5327c66abc8e24601bbf2d339ddbc05bf07ec8b7d635830a86ad16681b9",
+  input: "0x",
+  nonce: 0,
+  to: "0xe73bde97863175e6fc4335178f45e4b425f93272",
+  transactionIndex: 0,
+  v: "0x66",
+  value: 5000000000000000000
+}
+
+> web3.fromWei(eth.getBalance(eth.accounts[2]), "ether")
+5
+\end{lstlisting}
+
+
+\end{document}

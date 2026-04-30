@@ -1,0 +1,186 @@
+root@d98ee71a65c5:/# apt update
+Get:1 http://security.ubuntu.com/ubuntu jammy-security InRelease [129 kB]
+Get:2 http://archive.ubuntu.com/ubuntu jammy InRelease [270 kB]
+Get:3 http://security.ubuntu.com/ubuntu jammy-security/main amd64 Packages [3863 kB]
+Get:4 http://archive.ubuntu.com/ubuntu jammy-updates InRelease [128 kB]
+Get:5 http://archive.ubuntu.com/ubuntu jammy-backports InRelease [127 kB]
+Get:6 http://security.ubuntu.com/ubuntu jammy-security/multiverse amd64 Packages [61.6 kB]
+Get:7 http://security.ubuntu.com/ubuntu jammy-security/restricted amd64 Packages [6862 kB]
+Get:8 http://archive.ubuntu.com/ubuntu jammy/universe amd64 Packages [17.5 MB]
+Get:9 http://security.ubuntu.com/ubuntu jammy-security/universe amd64 Packages [1292 kB]
+Get:10 http://archive.ubuntu.com/ubuntu jammy/main amd64 Packages [1792 kB]
+Get:11 http://archive.ubuntu.com/ubuntu jammy/restricted amd64 Packages [164 kB]
+Get:12 http://archive.ubuntu.com/ubuntu jammy/multiverse amd64 Packages [266 kB]
+Get:13 http://archive.ubuntu.com/ubuntu jammy-updates/universe amd64 Packages [1601 kB]
+Get:14 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 Packages [4193 kB]
+Get:15 http://archive.ubuntu.com/ubuntu jammy-updates/restricted amd64 Packages [7142 kB]
+Get:16 http://archive.ubuntu.com/ubuntu jammy-updates/multiverse amd64 Packages [86.0 kB]
+Get:17 http://archive.ubuntu.com/ubuntu jammy-backports/universe amd64 Packages [35.7 kB]
+Get:18 http://archive.ubuntu.com/ubuntu jammy-backports/main amd64 Packages [82.7 kB]
+Fetched 45.6 MB in 8s (5781 kB/s)                                          
+Reading package lists... Done
+Building dependency tree... Done
+Reading state information... Done
+1 package can be upgraded. Run 'apt list --upgradable' to see it.
+root@d98ee71a65c5:/# apt update
+  nano
+0 upgraded, 1 newly installed, 0 to remove and 1 not upgraded.
+Need to get 280 kB of archives.
+After this operation, 881 kB of additional disk space will be used.        
+Get:1 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 nano amd64 6.2-1ubuntu0.1 [280 kB]
+Fetched 280 kB in 2s (118 kB/s)
+debconf: delaying package configuration, since apt-utils is not installed  
+Selecting previously unselected package nano.
+(Reading database ... 4393 files and directories currently installed.)     
+Preparing to unpack .../nano_6.2-1ubuntu0.1_amd64.deb ...
+Unpacking nano (6.2-1ubuntu0.1) ...
+Setting up nano (6.2-1ubuntu0.1) ...
+update-alternatives: using /bin/nano to provide /usr/bin/editor (editor) in auto mode
+update-alternatives: warning: skip creation of /usr/share/man/man1/editor.1.gz because associated file /usr/share/man/man1/nano.1.gz (of link group editor) doesn't exist
+update-alternatives: using /bin/nano to provide /usr/bin/pico (pico) in auto mode
+update-alternatives: warning: skip creation of /usr/share/man/man1/pico.1.gz because associated file /usr/share/man/man1/nano.1.gz (of link group picoSetting up publicsuffix (20211207.1025-1) ...
+Setting up ca-certificates (20240203~22.04.1) ...
+debconf: unable to initialize frontend: Dialog
+debconf: (No usable dialog-like program is installed, so the dialog based frontend cannot be used. at /usr/share/perl5/Debconf/FrontEnd/Dialog.pm line 78.)
+debconf: falling back to frontend: Readline
+debconf: unable to initialize frontend: Readline
+debconf: (Can't locate Term/ReadLine.pm in @INC (you may need to install the Term::ReadLine module) (@INC contains: /etc/perl /usr/local/lib/x86_64-linux-gnu/perl/5.34.0 /usr/local/share/perl/5.34.0 /usr/lib/x86_64-linux-gnu/perl5/5.34 /usr/share/perl5 /usr/lib/x86_64-linux-gnu/perl-base /usr/lib/x86_64-linux-gnu/perl/5.34 /usr/share/perl/5.34 /usr/local/lib/site_perl) at /usr/share/perl5/Debconf/FrontEnd/Readline.pm line 7.)
+debconf: falling back to frontend: Teletype
+Updating certificates in /etc/ssl/certs...
+146 added, 0 removed; done.
+Processing triggers for libc-bin (2.35-0ubuntu3.13) ...
+Processing triggers for ca-certificates (20240203~22.04.1) ...
+Updating certificates in /etc/ssl/certs...
+0 added, 0 removed; done.
+Running hooks in /etc/ca-certificates/update.d...
+done.
+root@d98ee71a65c5:/# cd /home
+mkdir geth
+cd geth
+root@d98ee71a65c5:/home/geth# wget https://gethstore.blob.core.windows.net/builds/geth-linux-amd64-1.8.16-477eb093.tar.gz
+tar -xvzf geth-linux-amd64-1.8.16-477eb093.tar.gz
+cd /home/geth/geth-linux-amd64-1.8.16-477eb093
+mkdir private_net
+--2026-04-30 01:54:34--  https://gethstore.blob.core.windows.net/builds/geth-linux-amd64-1.8.16-477eb093.tar.gz
+Resolving gethstore.blob.core.windows.net (gethstore.blob.core.windows.net)... 20.60.40.164, 20.60.40.164
+Connecting to gethstore.blob.core.windows.net (gethstore.blob.core.windows.net)|20.60.40.164|:443... connected.
+HTTP request sent, awaiting response... 200 OK
+Length: 14489974 (14M) [application/octet-stream]
+Saving to: 'geth-linux-amd64-1.8.16-477eb093.tar.gz'
+
+geth-linux-amd64-1 100%[===============>]  13.82M   333KB/s    in 19s      
+
+2026-04-30 01:54:55 (755 KB/s) - 'geth-linux-amd64-1.8.16-477eb093.tar.gz' saved [14489974/14489974]
+
+geth-linux-amd64-1.8.16-477eb093/
+geth-linux-amd64-1.8.16-477eb093/COPYING
+geth-linux-amd64-1.8.16-477eb093/geth
+root@d98ee71a65c5:/home/geth/geth-linux-amd64-1.8.16-477eb093# nano genesis.json
+root@d98ee71a65c5:/home/geth/geth-linux-amd64-1.8.16-477eb093# ./geth --datadir /home/geth/geth-INFO [04-30|01:55:24.070] Writing custom genesis block
+INFO [04-30|01:55:24.070] Persisted trie from memory database      nodes=0 size=0.00B time=3.456µs gcnodes=0 gcsize=0.00B gctime=0s livenodes=1 livesize=0.00B
+INFO [04-30|01:55:24.070] Successfully wrote genesis state         database=chaindata           
+                                                   hash=5704d0…9bc5b0
+INFO [04-30|01:55:24.070] Allocated cache and file handles         database=/home/geth/geth-linux-amd64-1.8.16-477eb093/private_net/geth/lightchaindata cache=16 handles=16
+INFO [04-30|01:55:24.083] Writing custom genesis block
+INFO [04-30|01:55:24.083] Persisted trie from memory database      nodes=0 size=0.00B time=3.997µs gcnodes=0 gcsize=0.00B gctime=0s livenodes=1 livesize=0.00B
+INFO [04-30|01:55:24.083] Successfully wrote genesis state         database=lightchaindata      
+                                                        hash=5704d0…9bc5b0
+root@d98ee71a65c5:/home/geth/geth-linux-amd64-1.8.16-477eb093# ls
+COPYING  genesis.json  geth  private_net
+root@d98ee71a65c5:/home/geth/geth-linux-amd64-1.8.16-477eb093# cd private_net/
+root@d98ee71a65c5:/home/geth/geth-linux-amd64-1.8.16-477eb093/private_net#
+ls
+geth  keystore
+root@d98ee71a65c5:/home/geth/geth-linux-amd64-1.8.16-477eb093/private_net# cd geth
+root@d98ee71a65c5:/home/geth/geth-linux-amd64-1.8.16-477eb093/private_net/geth# ls
+chaindata  lightchaindata
+root@d98ee71a65c5:/home/geth/geth-linux-amd64-1.8.16-477eb093/private_net/geth# cd ..
+root@d98ee71a65c5:/home/geth/geth-linux-amd64-1.8.16-477eb093/private_net# ks 
+bash: ks: command not found
+root@d98ee71a65c5:/home/geth/geth-linux-amd64-1.8.16-477eb093/private_net# ls
+geth  keystore
+root@d98ee71a65c5:/home/geth/geth-linux-amd64-1.8.16-477eb093/private_net# cd keystore/
+root@d98ee71a65c5:/home/geth/geth-linux-amd64-1.8.16-477eb093/private_net/keystore# ls
+root@d98ee71a65c5:/home/geth/geth-linux-amd64-1.8.16-477eb093/private_net/keystore# cd ..
+root@d98ee71a65c5:/home/geth/geth-linux-amd64-1.8.16-477eb093/private_net# ./geth --networkid "15" --nodiscover --datadir /home/geth/geth-linux-amd64-1.8.16-477eb093/private_net --rpc --rpcport "8545" --rpccorsdomain "*" --rpcapi "eth,net,web3,personal" --targetgaslimit "20000000" console 2>> /home/geth/geth-linux-amd64-1.8.16-477eb093/private_net/error.log
+root@d98ee71a65c5:/home/geth/geth-linux-amd64-1.8.16-477eb093/private_net# ./geth --datadir /home/geth/geth-linux-amd64-1.8.16-477eb093/private_net init /home/geth/geth-linux-amd64-1.8.16-477eb093/genesis.json
+bash: ./geth: Is a directory
+root@d98ee71a65c5:/home/geth/geth-linux-amd64-1.8.16-477eb093/private_net# cd ..
+root@d98ee71a65c5:/home/geth/geth-linux-amd64-1.8.16-477eb093# ls
+COPYING  genesis.json  geth  private_net
+root@d98ee71a65c5:/home/geth/geth-linux-amd64-1.8.16-477eb093# pwd
+/home/geth/geth-linux-amd64-1.8.16-477eb093
+root@d98ee71a65c5:/home/geth/geth-linux-amd64-1.8.16-477eb093# cd ..
+root@d98ee71a65c5:/home/geth# cd ..
+root@d98ee71a65c5:/home# ./geth --networkid "15" --nodiscover --datadir /home/geth/geth-linux-amd64-1.8.16-477eb093/private_net --rpc --rpcport "8545" --rpccorsdomain "*" --rpcapi "eth,net,web3,personal" --targetgaslimit "20000000" console 2>> /home/geth/geth-linux-amd64-1.8.16-477eb093/private_net/error.log
+root@d98ee71a65c5:/home# cd /home/geth/geth-linux-amd64-1.8.16-477eb093
+root@d98ee71a65c5:/home/geth/geth-linux-amd64-1.8.16-477eb093# ./geth --networkid "15" --nodiscover --datadir /home/geth/geth-linux-amd64-1.8.16-477eb093/private_net --rpc --rpcport "8545" --rpccorsdomain "*" --rpcapi "eth,net,web3,personal" --targetgaslimit "20000000" console 2>> /home/geth/geth-linux-amd64-1.8.16-477eb093/private_net/error.log
+Welcome to the Geth JavaScript console!
+
+instance: Geth/v1.8.16-stable-477eb093/linux-amd64/go1.11
+ modules: admin:1.0 debug:1.0 eth:1.0 ethash:1.0 miner:1.0 net:1.0 personal:1.0 rpc:1.0 txpool:1.0 web3:1.0
+
+> personal.newAccount("password")
+"0x8931ab829f8f34b6e392765ed433480a4e4f91f0"
+> personal.newAccount("password2")
+"0x204bbd66fe0f311b92cf3e2da54602568cf94d4f"
+> personal.newAccount("password3")
+"0xe73bde97863175e6fc4335178f45e4b425f93272"
+> eth.accounts
+["0x8931ab829f8f34b6e392765ed433480a4e4f91f0", "0x204bbd66fe0f311b92cf3e2da54602568cf94d4f", "0xe73bde97863175e6fc4335178f45e4b425f93272"]
+> eth.coinbase
+"0x8931ab829f8f34b6e392765ed433480a4e4f91f0"
+> eth.accounts[0]
+"0x8931ab829f8f34b6e392765ed433480a4e4f91f0"
+> mine.start(1)
+ReferenceError: 'mine' is not defined
+    at <anonymous>:1:1
+
+> miner.start(1)
+null
+> eth.mining
+true
+> eth.getBalance(eth.accounts[0])
+15000000000000000000
+> web3.fromWei(eth.getBalance(eth.accounts[0]), "ether")
+15
+> web3.fromWei(eth.getBalance(eth.accounts[2]), "ether")
+0
+> personal.unlockAccount(eth.accounts[0])
+Unlock account 0x8931ab829f8f34b6e392765ed433480a4e4f91f0
+Passphrase:
+Error: could not decrypt key with given passphrase
+> web3.fromWei(eth.getBalance(eth.accounts[2]), "ether")
+0
+> personal.unlockAccount(eth.accounts[0])
+Unlock account 0x8931ab829f8f34b6e392765ed433480a4e4f91f0
+Passphrase:
+true
+> eth.sendTransaction({
+......   from: eth.accounts[0],
+......   to: eth.accounts[2],
+......   value: web3.toWei(5, "ether")
+...... })
+"0xd144b5327c66abc8e24601bbf2d339ddbc05bf07ec8b7d635830a86ad16681b9"
+> eth.getTransaction("0xd144b5327c66abc8e24601bbf2d339ddbc05bf07ec8b7d635830a86ad16681b9")      
+{
+  blockHash: "0x1f7df36c2ae5e10c8f75539cd6c75b15174a52a564ff980a0cc11100c1c62376",
+  blockNumber: 495,
+  from: "0x8931ab829f8f34b6e392765ed433480a4e4f91f0",
+  gas: 90000,
+  gasPrice: 1000000000,
+  hash: "0xd144b5327c66abc8e24601bbf2d339ddbc05bf07ec8b7d635830a86ad16681b9",
+  input: "0x",
+  nonce: 0,
+  r: "0x96e292e1f3b1a065953485af4b6a0196a670f0feba86ff66c7eb8b9479f20baa",
+  s: "0x3f11d4629d25bfe6eb26b55d2d61477cf5f05ecba818dd0e6d95ff8a1f347ff1",
+  to: "0xe73bde97863175e6fc4335178f45e4b425f93272",
+  transactionIndex: 0,
+  v: "0x66",
+  value: 5000000000000000000
+}
+> web3.fromWei(eth.getBalance(eth.accounts[2]), "ether")
+5
+> web3.fromWei(eth.getBalance(eth.accounts[1]), "ether")
+0
+>
